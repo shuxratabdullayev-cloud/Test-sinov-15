@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAXR MADAD KONSALT - Test Simulyatori</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .option-btn.selected {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+    </style>
+</head>
+<body class="text-gray-800 min-h-screen flex flex-col">
+
+    <!-- Header / Navbar -->
+    <header class="bg-blue-900 text-white shadow-md py-4 px-6 sticky top-0 z-10">
+        <div class="max-w-4xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+                <h1 class="text-xl md:text-2xl font-bold uppercase tracking-wide">FAXR MADAD KONSALT</h1>
+            </div>
+            <div class="hidden md:block text-sm text-blue-200">
+                Buxgalteriya Maktabi
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex items-center justify-center p-4 md:p-6">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-4xl overflow-hidden relative">
+            
+            <!-- 1. Start Screen -->
+            <div id="start-screen" class="p-8 md:p-12 text-center">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">Ishlab chiqarish va tayyor mahsulot hisobi</h2>
+                <p class="text-gray-600 mb-8 text-lg">Buxgalteriya hisobi bo'yicha bilimlaringizni sinab ko'ring. Test jami 23 ta savoldan iborat. Barcha variantlar avtomatik aralashtiriladi.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 text-left">
+                    <div class="bg-blue-50 p-4 rounded-lg border border-blue-100">
+                        <h3 class="font-bold text-blue-900">Asosiy ishlab chiqarish</h3>
+                        <p class="text-sm text-blue-700 mt-1">8 ta savol</p>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-lg border border-green-100">
+                        <h3 class="font-bold text-green-900">Yordamchi xo'jaliklar</h3>
+                        <p class="text-sm text-green-700 mt-1">9 ta savol</p>
+                    </div>
+                    <div class="bg-purple-50 p-4 rounded-lg border border-purple-100">
+                        <h3 class="font-bold text-purple-900">Tayyor mahsulot</h3>
+                        <p class="text-sm text-purple-700 mt-1">6 ta savol</p>
+                    </div>
+                </div>
+
+                <button onclick="startQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg text-lg transition duration-300 w-full md:w-auto shadow-lg">
+                    Testni boshlash
+                </button>
+            </div>
+
+            <!-- 2. Quiz Screen -->
+            <div id="quiz-screen" class="hidden flex flex-col h-full">
+                <!-- Progress Bar -->
+                <div class="w-full bg-gray-200 h-2">
+                    <div id="progress-bar" class="bg-blue-600 h-2 transition-all duration-300" style="width: 0%"></div>
+                </div>
+                
+                <div class="p-6 md:p-8 flex-grow">
+                    <div class="flex justify-between items-center mb-6">
+                        <span id="question-counter" class="text-sm font-semibold text-gray-500 uppercase tracking-wider">Savol 1 / 23</span>
+                    </div>
+                    
+                    <h2 id="question-text" class="text-xl md:text-2xl font-bold text-gray-900 mb-8 leading-relaxed">
+                        <!-- Question goes here -->
+                    </h2>
+                    
+                    <div id="options-container" class="space-y-3">
+                        <!-- Options go here -->
+                    </div>
+                </div>
+                
+                <!-- Footer with Navigation -->
+                <div class="bg-gray-50 p-4 border-t border-gray-200 flex justify-between items-center">
+                    <button onclick="prevQuestion()" id="prev-btn" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-100 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                        Oldingi
+                    </button>
+                    <button onclick="nextQuestion()" id="next-btn" class="px-6 py-2 bg-blue-600 rounded-lg text-white font-medium hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        Keyingi
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. Result Screen -->
+            <div id="result-screen" class="hidden p-8 md:p-12">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-2">Test yakunlandi!</h2>
+                    <p class="text-gray-600">Sizning natijangiz:</p>
+                    <div class="mt-4 flex items-center justify-center">
+                        <div class="relative w-32 h-32 flex items-center justify-center rounded-full border-8 border-blue-100">
+                            <div class="absolute inset-0 rounded-full border-8 border-blue-600" style="clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);" id="score-circle"></div>
+                            <div class="text-center bg-white w-full h-full rounded-full flex flex-col items-center justify-center z-10">
+                                <span id="score-text" class="text-3xl font-bold text-blue-600">0</span>
+                                <span class="text-sm text-gray-500">/ 23</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="score-percentage" class="text-xl font-semibold text-gray-800 mt-4">0%</p>
+                </div>
+
+                <div class="border-t border-gray-200 pt-6 mt-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">Batafsil tahlil:</h3>
+                    <div id="review-container" class="space-y-4 max-h-96 overflow-y-auto pr-2">
+                        <!-- Review items go here -->
+                    </div>
+                </div>
+
+                <div class="mt-8 text-center">
+                    <button onclick="restartQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg text-lg transition duration-300 shadow-lg">
+                        Qaytadan urinib ko'rish
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="bg-gray-800 text-gray-400 text-center py-4 text-sm mt-auto">
+        &copy; 2026 FAXR MADAD KONSALT Buxgalteriya Maktabi. Barcha huquqlar himoyalangan.
+    </footer>
+
+    <script>
+        // --- DATA PREPARATION ---
+        const rawQuestions = [
+            // Asosiy ishlab chiqarish xarajatlari
+            {
+                question: "Ombordan ishlab chiqarishga materiallar berilishi buxgalteriya hisobida qanday oʻtkazma bilan aks ettiriladi?",
+                options: [
+                    "Dt 2010 «Asosiy ishlab chiqarish» Kt 1010 «Xom ashyo va materiallar»",
+                    "Dt 2010 «Asosiy ishlab chiqarish» Kt 6010 «Mol yetkazib beruvchilar va pudratchilarga toʻlanadigan schyotlar»",
+                    "Dt 2810 «Ombordagi tayyor mahsulotlar» Kt 1010 «Xom ashyo va materiallar»"
+                ],
+                answer: "Dt 2010 «Asosiy ishlab chiqarish» Kt 1010 «Xom ashyo va materiallar»"
+            },
+            {
+                question: "Mahsulot ishlab chiqarish paytida tuzatish mumkin boʻlgan brak buyumlar mavjudligi aniqlangan. Brak buyumlarni tuzatishda materiallar sarflangan va shuningdek ishchilarga mehnat haqi hisoblangan. Brakni tuzatish boʻyicha qilingan xarajatlarni hisobga olish tartibi qanday?",
+                options: [
+                    "xarajatlar 2610 «Ishlab chiqarishdagi yaroqsiz mahsulotlar» schyotining debeti boʻyicha aks ettiriladi, keyin esa mahsulotning tannarxiga kiritiladi",
+                    "xarajatlar 2610 «Ishlab chiqarishdagi yaroqsiz mahsulotlar» schyotida aks ettiriladi, keyin esa schyot boʻyicha qoldiq moliyaviy natijalarga chiqariladi",
+                    "xarajatlar 2610 «Ishlab chiqarishdagi yaroqsiz mahsulotlar» schyotining krediti boʻyicha aks ettiriladi, keyin esa materiallarni hisobga olish schyotidan chiqariladi"
+                ],
+                answer: "xarajatlar 2610 «Ishlab chiqarishdagi yaroqsiz mahsulotlar» schyotining debeti boʻyicha aks ettiriladi, keyin esa mahsulotning tannarxiga kiritiladi"
+            },
+            {
+                question: "Korxona ta’mirlash-qurilish ishlarini bajaradi. Bajarilgan va buyurtmachi tomonidan qabul qilingan ishlar boʻyicha xarajatlar summasini hisobdan chiqarishni qanday qilib buxgalteriya hisobida aks ettirish kerak?",
+                options: [
+                    "Dt 9130 «Bajarilgan ish va koʻrsatilgan xizmatlarning tannarxi» Kt 2010 «Asosiy ishlab chiqarish»",
+                    "Dt 9910 «Yakuniy moliyaviy natija» Kt 9130 «Bajarilgan ish va koʻrsatilgan xizmatlarning tannarxi»",
+                    "Dt 4010 «Xaridorlar va buyurtmachilardan olinadigan schyotlar» Kt 9030 «Ishlar bajarish va xizmatlar koʻrsatishdan daromadlar»"
+                ],
+                answer: "Dt 9130 «Bajarilgan ish va koʻrsatilgan xizmatlarning tannarxi» Kt 2010 «Asosiy ishlab chiqarish»"
+            },
+            {
+                question: "Hisobot oyida korxona 100 ming soʻm miqdoridagi kanselyariya ashyolarini hisobdan chiqardi. Korxona boʻyicha jami sarflangan elektr energiyasining summasi 200 ming soʻmni tashkil etgan, shu jumladan, ma’muriy binoda – 30 ming soʻm, sex laboratoriyasida – 50 ming soʻm, sexda – 120 ming soʻm. Ushbu xarajatlardan qaysilari ishlab chiqarishga oid moddiy xarajatlarga kiradi?",
+                options: [
+                    "elektr energiyasi boʻyicha 170 ming soʻm",
+                    "elektr energiyasi boʻyicha 200 ming soʻm",
+                    "kanselariya ashyolariga 100 ming soʻm"
+                ],
+                answer: "elektr energiyasi boʻyicha 170 ming soʻm"
+            },
+            {
+                question: "Ishlab chiqarish korxonasi bitta sexning oʻzida turli xildagi mahsulotlar chiqaradi. Sex binosining amortizatsiyasi boʻyicha xarajatlar qaysi turdagi xarajatlarga kiradi?",
+                options: [
+                    "bilvosita ishlab chiqarish xarajatlariga",
+                    "bevosita ishlab chiqarish xarajatlariga",
+                    "bevosita ma’muriy xarajatlarga"
+                ],
+                answer: "bilvosita ishlab chiqarish xarajatlariga"
+            },
+            {
+                question: "Yordamchi ishlab chiqarish xarajatlari qanday oʻtkazma bilan hisobdan chiqariladi?",
+                options: [
+                    "Dt 2010 «Asosiy ishlab chiqarish» Kt 2310 «Yordamchi ishlab chiqarish»",
+                    "Dt 9110 «Sotilgan tayyor mahsulotlarning tannarxi» Kt 2310 «Yordamchi ishlab chiqarish»",
+                    "Dt 2810 «Ombordagi tayyor mahsulotlar» Kt 2310 «Yordamchi ishlab chiqarish»"
+                ],
+                answer: "Dt 2010 «Asosiy ishlab chiqarish» Kt 2310 «Yordamchi ishlab chiqarish»"
+            },
+            {
+                question: "Haqiqiy tannarx boʻyicha tayyor mahsulot chiqishi buxgalteriya hisobida qanday oʻtkazma bilan aks ettiriladi?",
+                options: [
+                    "Dt 2810 «Ombordagi tayyor mahsulotlar» Kt 2010 «Asosiy ishlab chiqarish»",
+                    "Dt 2010 «Asosiy ishlab chiqarish» Kt 1010 «Xom ashyo va materiallar»",
+                    "Dt 9110 «Sotilgan tayyor mahsulotlarning tannarxi» Kt 2810 «Ombordagi tayyor mahsulotlar»"
+                ],
+                answer: "Dt 2810 «Ombordagi tayyor mahsulotlar» Kt 2010 «Asosiy ishlab chiqarish»"
+            },
+            {
+                question: "Ishlab chiqarish ishchilariga hisoblangan mehnat haqi buxgalteriya hisobida qanday oʻtkazma bilan aks ettiriladi?",
+                options: [
+                    "Dt 2010 «Asosiy ishlab chiqarish» Kt 6710 «Mehnat haqi boʻyicha xodim bilan hisoblashishlar»",
+                    "Dt 2510 «Umumishlabchiqarish xarajatlari» Kt 6710 «Mehnat haqi boʻyicha xodim bilan hisoblashishlar»",
+                    "Dt 2810 «Ombordagi tayyor mahsulotlar» Kt 6710 «Mehnat haqi boʻyicha xodim bilan hisoblashishlar»"
+                ],
+                answer: "Dt 2010 «Asosiy ishlab chiqarish» Kt 6710 «Mehnat haqi boʻyicha xodim bilan hisoblashishlar»"
+            },
+
+            // Yordamchi va xizmatlar koʻrsatuvchi xoʻjaliklar xarajatlari hisobi
+            {
+                question: "2510 «Umumishlabchiqarish xarajatlari» schyotiga nisbatan quyidagi fikrlardan qaysi biri toʻgʻri?",
+                options: [
+                    "2510 «Umumishlabchiqarish xarajatlari» schyoti jamlab taqsimlovchi schyot boʻlib, hisobot davri oxirida qoldiqga ega boʻlmaydi",
+                    "2510 «Umumishlabchiqarish xarajatlari» schyoti kalkulyatsiyaviy schyot boʻlib, uning debeti boʻyicha umumishlabchiqarish xarakteriga ega boʻlgan xarajatlar, krediti boʻyicha esa – daromadlar aks ettiriladi",
+                    "2510 «Umumishlabchiqarish xarajatlari» schyotining oy oxiridagi qoldigʻi tugallanmagan ishlab chiqarishning tannarxini koʻrsatadi"
+                ],
+                answer: "2510 «Umumishlabchiqarish xarajatlari» schyoti jamlab taqsimlovchi schyot boʻlib, hisobot davri oxirida qoldiqga ega boʻlmaydi"
+            },
+            {
+                question: "Umumishlabchiqarish xarajatlarini hisobdan chiqarish tartibi qanday?",
+                options: [
+                    "umumishlabchiqarish xarajatlari hisobot davri oxirida mahsulot turlari yoki faoliyat turlari orasida taqsimlanadi",
+                    "hisobot davri oxirida umumishlabchiqarish xarajatlarining jami summasi 2010 «Asosiy ishlab chiqarish» schyotiga chiqariladi",
+                    "hisobot davri oxirida umumishlabchiqarish xarajatlarining jami summasi 9910 «Yakuniy moliyaviy natija» schyotiga chiqariladi"
+                ],
+                answer: "umumishlabchiqarish xarajatlari hisobot davri oxirida mahsulot turlari yoki faoliyat turlari orasida taqsimlanadi"
+            },
+            {
+                question: "Quyida keltirilgan xarajatlardan qaysilari umumishlabchiqarish xarajatlari tarkibida aks ettirilMAYdi?",
+                options: [
+                    "ma’muriy binoning ijarasi uchun toʻlov (ijara haqi)",
+                    "ishlab chiqarishga tegishli asosiy vositalarni ta’mirlash xarajatlari",
+                    "ishlab chiqarish xonalarini isitish, yoritish va ishga yaroqli holda saqlab turish uchun qilinadigan xarajatlar"
+                ],
+                answer: "ma’muriy binoning ijarasi uchun toʻlov (ijara haqi)"
+            },
+            {
+                question: "Uskunalarni ta’mirlash bilan shugʻullanuvchi sex (ishlab chiqarish korxonasining yordamchi ishlab chiqarish boʻlinmasi) ma’muriy binoda joylashgan mebelni ta’mirladi. Mebelni ta’mirlashda qatnashgan ishchilarga mehnat haqi hisoblab yozishni qanday oʻtkazma bilan buxgalteriya hisobida aks ettirish lozim?",
+                options: [
+                    "Dt 2310 «Yordamchi ishlab chiqarish» Kt 6710 «Mehnat haqi boʻyicha xodim bilan hisoblashishlar»",
+                    "Dt 9420 «Ma’muriy xarajatlar» Kt 6710 «Mehnat haqi boʻyicha xodim bilan hisoblashishlar»",
+                    "Dt 2510 «Umumishlabchiqarish xarajatlari» Kt 6710 «Mehnat haqi boʻyicha xodim bilan hisoblashishlar»"
+                ],
+                answer: "Dt 2310 «Yordamchi ishlab chiqarish» Kt 6710 «Mehnat haqi boʻyicha xodim bilan hisoblashishlar»"
+            },
+            {
+                question: "Umumishlabchiqarish xarajatlarining asosiy ishlab chiqarishga tegishli boʻlgan qismi qanday oʻtkazma bilan hisobdan chiqariladi?",
+                options: [
+                    "Dt 2010 «Asosiy ishlab chiqarish» Kt 2510 «Umumishlabchiqarish xarajatlari»",
+                    "Dt 2310 «Yordamchi ishlab chiqarish» Kt 2510 «Umumishlabchiqarish xarajatlari»",
+                    "Dt 2710 «Xizmat koʻrsatuvchi xoʻjaliklar» Kt 2510 «Umumishlabchiqarish xarajatlari»"
+                ],
+                answer: "Dt 2010 «Asosiy ishlab chiqarish» Kt 2510 «Umumishlabchiqarish xarajatlari»"
+            },
+            {
+                question: "Ishlab chiqarish uskunasi korxonaning ikki xil faoliyatida ishga jalb qilingan. Bu uskuna boʻyicha amortizatsiya hisoblashni buxgalteriya hisobida qanday oʻtkazma bilan aks ettirish lozim?",
+                options: [
+                    "Dt 2510 «Umumishlabchiqarish xarajatlari» Kt 0230 «Mashina va asbob-uskunalarning eskirishi»",
+                    "Dt 2010 «Asosiy ishlab chiqarish» Kt 0230 «Mashina va asbob-uskunalarning eskirishi»",
+                    "Dt 2310 «Yordamchi ishlab chiqarish» Kt 0230 «Mashina va asbob-uskunalarning eskirishi»"
+                ],
+                answer: "Dt 2510 «Umumishlabchiqarish xarajatlari» Kt 0230 «Mashina va asbob-uskunalarning eskirishi»"
+            },
+            {
+                question: "Korxonaning hisob siyosatiga asosan umumishlabchiqarish xarajatlari alohida ishlab chiqarishlar oʻrtasida bevosita xarajatlarga mutanosib (proporsional) ravishda taqsimlanadi. Hisobot davrida umumishlabchiqarish xarajatlari 6 400 ming soʻmni tashkil etdi. Bevosita xarajatlar esa 54 800 ming soʻmni tashkil etdi, shu jumladan: - asosiy ishlab chiqarish xarajatlari – 38 360 ming soʻm; - yordamchi ishlab chiqarish xarajatlari – 16 440 ming soʻm. Umumishlabchiqarish xarajatlari qay tarzda alohida ishlab chiqarish ob’yektlari oʻrtasida taqsimlanadi?",
+                options: [
+                    "4 480 ming soʻm asosiy ishlab chiqarishga va 1 920 ming soʻm yordamchi ishlab chiqarishga oʻtkaziladi",
+                    "3 200 ming soʻm asosiy ishlab chiqarishga va 3 200 ming soʻm yordamchi ishlab chiqarishga oʻtkaziladi",
+                    "6 400 ming soʻm toʻliq miqdorda asosiy ishlab chiqarishga oʻtkaziladi"
+                ],
+                answer: "4 480 ming soʻm asosiy ishlab chiqarishga va 1 920 ming soʻm yordamchi ishlab chiqarishga oʻtkaziladi"
+            },
+            {
+                question: "Yordamchi ishlab chiqarishni boshqarish va unga xizmat koʻrsatish bilan bogʻliq bilvosita xarajatlarni hisobdan chiqarish qanday oʻtkazma bilan hisobda aks ettiriladi?",
+                options: [
+                    "Dt 2310 «Yordamchi ishlab chiqarish» Kt 2510 «Umumishlabchiqarish xarajatlari»",
+                    "Dt 2010 «Asosiy ishlab chiqarish» Kt 2310 «Yordamchi ishlab chiqarish»",
+                    "Dt 2310 «Yordamchi ishlab chiqarish» Kt 2710 «Xizmat koʻrsatuvchi xoʻjaliklar»"
+                ],
+                answer: "Dt 2310 «Yordamchi ishlab chiqarish» Kt 2510 «Umumishlabchiqarish xarajatlari»"
+            },
+            {
+                question: "Korxona balansida turgan elektr podstansiyasi qoʻshni tashkilotni elektr energiyasi bilan ta’minlaydi. Podstansiyani ishchi holatda saqlab turish uchun materiallar sarflandi, uskuna boʻyicha amortizatsiya hisoblandi va unda xizmat qiluvchi ishchilarga mehnat haqi hisoblandi. Ushbu podstansiya xarajatlarining qoʻshni tashkilotga koʻrsatgan xizmatiga toʻgʻri kelgan qismini hisobdan chiqarish operatsiyasi qanday oʻtkazma bilan buxgalteriya hisobida aks ettiriladi?",
+                options: [
+                    "Dt 9130 «Bajarilgan ish va koʻrsatilgan xizmatlarning tannarxi» Kt 2310 «Yordamchi ishlab chiqarish»",
+                    "Dt 2010 «Asosiy ishlab chiqarish» Kt 2310 «Yordamchi ishlab chiqarish»",
+                    "Dt 4010 «Xaridorlar va buyurtmachilardan olinadigan schyotlar» Kt 2310 «Yordamchi ishlab chiqarish»"
+                ],
+                answer: "Dt 9130 «Bajarilgan ish va koʻrsatilgan xizmatlarning tannarxi» Kt 2310 «Yordamchi ishlab chiqarish»"
+            },
+
+            // Tayyor mahsulot toʻgʻrisida umumiy tushunchalar
+            {
+                question: "Rejali (normativ) ishlab chiqarish tannarxi qanday maqsadda qoʻllaniladi?",
+                options: [
+                    "Hisobga olish narxlarida mahsulotlar harakatining joriy hisobini yuritish uchun",
+                    "Amaldagi xarajatlar me’yorlari boʻyicha mahsulot ishlab chiqarishga oid haqiqiy moddiy xarajatlarni aks ettirish uchun",
+                    "Tannarxning bunday turi mavjud emas"
+                ],
+                answer: "Hisobga olish narxlarida mahsulotlar harakatining joriy hisobini yuritish uchun"
+            },
+            {
+                question: "Mahsulotni ishlab chiqarish va realizatsiya qilish boʻyicha haqiqiy xarajatlar qanday tannarxda aks ettiriladi?",
+                options: [
+                    "Mahsulotning toʻliq tannarxi",
+                    "Mahsulotning haqiqiy ishlab chiqarish tannarxi",
+                    "Mahsulotning rejali (normativ) ishlab chiqarish tannarxi"
+                ],
+                answer: "Mahsulotning toʻliq tannarxi"
+            },
+            {
+                question: "Faqat hisobot davri tugaganidan keyingina qanday tannarx hisoblanishi mumkin?",
+                options: [
+                    "Haqiqiy ishlab chiqarish tannarxi",
+                    "Normativ ishlab chiqarish tannarxi",
+                    "Smetadagi ishlab chiqarish tannarxi"
+                ],
+                answer: "Haqiqiy ishlab chiqarish tannarxi"
+            },
+            {
+                question: "Qanday tannarx mahsulot ishlab chiqarish bosqichiga tegishli xarajatlarni aks ettiradi va mahsulot ishlab chiqarish xarajatlarini oʻz ichiga olmaydi?",
+                options: [
+                    "Ishlab chiqarish tannarxi",
+                    "Toʻliq tannarx",
+                    "Sex tannarxi"
+                ],
+                answer: "Ishlab chiqarish tannarxi"
+            },
+            {
+                question: "Tayyor mahsulot balansda qanday qiymat boʻyicha aks ettiriladi?",
+                options: [
+                    "Ikki qiymat – haqiqiy ishlab chiqarish tannarxi va sof realizatsiya qilish qiymatidan eng pasti boʻyicha",
+                    "Faqat realizatsiya qilish sof qiymati boʻyicha",
+                    "Faqat haqiqiy ishlab chiqarish tannarxi boʻyicha"
+                ],
+                answer: "Ikki qiymat – haqiqiy ishlab chiqarish tannarxi va sof realizatsiya qilish qiymatidan eng pasti boʻyicha"
+            },
+            {
+                question: "Quyidagi tasdiqlardan qaysi biri toʻgʻri?",
+                options: [
+                    "Toʻliq va ishlab chiqarish tannarxi oʻrtasidagi farq sarflangan resurslar qamrovi darajasiga bogʻliq boʻladi",
+                    "Oy oxirida hisobga olish narxlari boʻyicha mahsulotni joriy hisobga olishda ogʻishlar aniqlanganda, haqiqiy tannarx hisobga olish narxigacha yetkaziladi",
+                    "Mahsulotning ishlab chiqarish tannarxiga uni realizatsiya qilish bilan bogʻliq xarajatlar ham kiritiladi"
+                ],
+                answer: "Toʻliq va ishlab chiqarish tannarxi oʻrtasidagi farq sarflangan resurslar qamrovi darajasiga bogʻliq boʻladi"
+            }
+        ];
+
+        // --- APP STATE ---
+        let currentQuestionIndex = 0;
+        let userAnswers = []; // Saqlanadigan javoblar arrayi (tanlangan javob, to'g'rimi yo'qmi)
+        let questions = []; // Aralashtirilgan savollar ro'yxati va variantlari
+
+        // DOM Elements
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const questionCounter = document.getElementById('question-counter');
+
+        // Utils: Aralashtirish (Fisher-Yates Shuffle)
+        function shuffleArray(array) {
+            let shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // Boshlash
+        function startQuiz() {
+            // Holatni tozalash
+            currentQuestionIndex = 0;
+            userAnswers = new Array(rawQuestions.length).fill(null);
+            
+            // Har bir savol uchun variantlarni aralashtiramiz (lekin savollar ketma-ketligi o'zgarmas qoladi yoki xohlasangiz uni ham aralashtirish mumkin)
+            // Bizning holatda FAQAT variantlarni aralashtirish so'ralgan
+            questions = rawQuestions.map(q => ({
+                question: q.question,
+                options: shuffleArray(q.options),
+                answer: q.answer
+            }));
+
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const currentQ = questions[currentQuestionIndex];
+            
+            // UI Yangilash
+            questionText.innerText = currentQ.question;
+            questionCounter.innerText = `Savol ${currentQuestionIndex + 1} / ${questions.length}`;
+            
+            // Progress Bar
+            const progress = ((currentQuestionIndex) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            // Variantlarni chizish
+            optionsContainer.innerHTML = '';
+            
+            const prefixes = ['A', 'B', 'C'];
+
+            currentQ.options.forEach((opt, index) => {
+                const isSelected = userAnswers[currentQuestionIndex] === opt;
+                
+                const btn = document.createElement('button');
+                btn.className = `option-btn w-full text-left p-4 rounded-xl border-2 flex items-start gap-4 transition duration-200 ${isSelected ? 'selected border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-blue-300 hover:bg-gray-50'}`;
+                btn.onclick = () => selectOption(opt);
+                
+                btn.innerHTML = `
+                    <span class="${isSelected ? 'bg-blue-600 text-white border-blue-600' : 'bg-gray-100 text-gray-700 border-gray-300'} flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-bold border transition-colors duration-200">
+                        ${prefixes[index]}
+                    </span>
+                    <span class="text-gray-800 font-medium pt-1">${opt}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            // Tugmalarni sozlash
+            prevBtn.disabled = currentQuestionIndex === 0;
+            
+            if(userAnswers[currentQuestionIndex] !== null) {
+                nextBtn.disabled = false;
+            } else {
+                nextBtn.disabled = true;
+            }
+
+            if(currentQuestionIndex === questions.length - 1) {
+                nextBtn.innerText = "Yakunlash";
+                nextBtn.classList.replace('bg-blue-600', 'bg-green-600');
+                nextBtn.classList.replace('hover:bg-blue-700', 'hover:bg-green-700');
+            } else {
+                nextBtn.innerText = "Keyingi";
+                nextBtn.classList.replace('bg-green-600', 'bg-blue-600');
+                nextBtn.classList.replace('hover:bg-green-700', 'hover:bg-blue-700');
+            }
+        }
+
+        function selectOption(selectedOpt) {
+            userAnswers[currentQuestionIndex] = selectedOpt;
+            loadQuestion(); // Variant belgilanganini ko'rsatish uchun qayta yuklash
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        function finishQuiz() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            let score = 0;
+            const reviewContainer = document.getElementById('review-container');
+            reviewContainer.innerHTML = '';
+
+            questions.forEach((q, index) => {
+                const userAns = userAnswers[index];
+                const isCorrect = userAns === q.answer;
+                if (isCorrect) score++;
+
+                // Natijalarni tahlil qilish HTML
+                const reviewItem = document.createElement('div');
+                reviewItem.className = `p-4 rounded-lg border ${isCorrect ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`;
+                
+                reviewItem.innerHTML = `
+                    <p class="font-bold text-gray-900 mb-2">${index + 1}. ${q.question}</p>
+                    <p class="text-sm mb-1 ${isCorrect ? 'text-green-800' : 'text-red-800'}">
+                        <strong>Sizning javobingiz:</strong> ${userAns || "Belgilanmagan"}
+                    </p>
+                    ${!isCorrect ? `
+                    <p class="text-sm text-green-700 mt-2 font-medium">
+                        <strong>To'g'ri javob:</strong> ${q.answer}
+                    </p>
+                    ` : ''}
+                `;
+                reviewContainer.appendChild(reviewItem);
+            });
+
+            // Hisob va doirani yangilash
+            const percent = Math.round((score / questions.length) * 100);
+            document.getElementById('score-text').innerText = score;
+            document.getElementById('score-percentage').innerText = `${percent}% O'zlashtirish`;
+            
+            // Doira rangi (foydalanuvchi natijasiga qarab yashil/qizil/sariq bo'lishi mumkin)
+            const circle = document.getElementById('score-circle');
+            if(percent >= 80) circle.className = circle.className.replace('border-blue-600', 'border-green-500');
+            else if(percent >= 50) circle.className = circle.className.replace('border-blue-600', 'border-yellow-500');
+            else circle.className = circle.className.replace('border-blue-600', 'border-red-500');
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+
+    </script>
+</body>
+</html>
